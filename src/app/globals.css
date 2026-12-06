@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource/bagel-fat-one";
+@import "@fontsource/bungee";
+@import "@fontsource-variable/nunito";
+
+@theme {
+  --color-chiclete: #ff4fa3;
+  --color-sol: #ffd23f;
+  --color-turquesa: #14d3c2;
+  --color-laranja: #ff8a3d;
+  --color-roxo: #8b5cf6;
+  --color-tinta: #1b1b2f;
+  --color-creme: #fff6dc;
+
+  --font-display: "Bagel Fat One", system-ui, sans-serif;
+  --font-bloco: "Bungee", system-ui, sans-serif;
+  --font-sans: "Nunito Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* cara de adesivo: contorno grosso + sombra dura */
+@utility adesivo {
+  border: 2.5px solid var(--color-tinta);
+  box-shadow: 4px 4px 0 var(--color-tinta);
+}
+
+@utility adesivo-sm {
+  border: 2px solid var(--color-tinta);
+  box-shadow: 2px 2px 0 var(--color-tinta);
+}
+
+html,
+body {
+  background-color: var(--color-creme);
+  background-image: radial-gradient(rgb(255 79 163 / 0.18) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
