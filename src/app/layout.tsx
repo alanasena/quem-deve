@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Quem Deve?",
   description: "Controle das compras no cartão e de quem te deve, por voz.",
   appleWebApp: { capable: true, title: "Quem Deve?", statusBarStyle: "default" },
-  icons: { icon: "/icone-192.png", apple: "/apple-touch-icon.png" },
+  icons: { icon: "/icone-v2-192.png", apple: "/apple-touch-icon-v2.png" },
 };
 
 export const viewport: Viewport = {

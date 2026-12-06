@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { nomeMes, somarMeses } from "@/lib/fatura";
 import { IcDir, IcEsq, IcX } from "./icones";
 
@@ -76,7 +77,7 @@ export function Folha({ titulo, onFechar, children }: { titulo: string; onFechar
 
 export function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-tinta/70">{rotulo}</span>
       {children}
     </label>
@@ -84,7 +85,7 @@ export function Campo({ rotulo, children }: { rotulo: string; children: React.Re
 }
 
 export const inputCls =
-  "w-full rounded-xl border-2 border-tinta bg-white px-3 py-2 text-[16px] font-semibold text-tinta outline-none focus:bg-sol/20 focus:ring-2 focus:ring-chiclete";
+  "block w-full min-w-0 appearance-none rounded-xl border-2 border-tinta bg-white px-3 py-2 text-[16px] font-semibold text-tinta outline-none focus:bg-sol/20 focus:ring-2 focus:ring-chiclete";
 
 export function Bolinha({ cor }: { cor: string }) {
   return <span className="inline-block h-3 w-3 shrink-0 rounded-full border-2 border-tinta" style={{ background: cor }} />;
@@ -105,5 +106,53 @@ export function Avatar({ nome, i }: { nome: string; i: number }) {
     >
       {nome.trim().charAt(0).toUpperCase() || "?"}
     </span>
+  );
+}
+
+const paraTexto = (v: number) => (v ? String(v).replace(".", ",") : "");
+
+/**
+ * Campo de número que deixa apagar tudo e digitar de novo (aceita vírgula).
+ * Só avisa o valor novo quando o que foi digitado é um número válido.
+ */
+export function CampoNumero({
+  valor,
+  onChange,
+  decimal = false,
+  className = "",
+  placeholder,
+}: {
+  valor: number;
+  onChange: (v: number) => void;
+  decimal?: boolean;
+  className?: string;
+  placeholder?: string;
+}) {
+  const [texto, setTexto] = useState(paraTexto(valor));
+  const [ultimo, setUltimo] = useState(valor);
+
+  // se o valor mudou por fora (ex: "dividir igual"), atualiza o campo
+  if (valor !== ultimo) {
+    setUltimo(valor);
+    const atual = Number(texto.replace(",", "."));
+    if (atual !== valor) setTexto(paraTexto(valor));
+  }
+
+  return (
+    <input
+      className={`${inputCls} ${className}`}
+      type="text"
+      inputMode={decimal ? "decimal" : "numeric"}
+      placeholder={placeholder}
+      value={texto}
+      onChange={(e) => {
+        const limpo = e.target.value.replace(decimal ? /[^\d.,-]/g : /[^\d]/g, "");
+        setTexto(limpo);
+        const n = Number(limpo.replace(",", "."));
+        const novo = limpo === "" || Number.isNaN(n) ? 0 : n;
+        setUltimo(novo);
+        onChange(novo);
+      }}
+    />
   );
 }

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { CORES, useDados } from "@/lib/store";
 import { dinheiro, faturaAberta, lancamentosDoMes, nomeMes, novoId, totaisPorPessoa } from "@/lib/fatura";
 import type { Cartao, Compra, Dados } from "@/lib/tipos";
-import { Avatar, Bolinha, Campo, Folha, SeletorMes, botaoPrincipal, botaoSecundario, inputCls } from "./ui";
+import { Avatar, Bolinha, Campo, CampoNumero, Folha, SeletorMes, botaoPrincipal, botaoSecundario, inputCls } from "./ui";
 import { AdCelular, AdCoracao, AdEstrela, IcCheck, IcX } from "./icones";
 
 /* ---------------- INÍCIO ---------------- */
@@ -271,7 +271,7 @@ export function Ajustes() {
         ))}
         <button
           onClick={() =>
-            setEditando({ id: "", nome: "", fechamento: 1, vencimento: 10, cor: CORES[dados.cartoes.length % CORES.length] })
+            setEditando({ id: "", nome: "", fechamento: 0, vencimento: 0, cor: CORES[dados.cartoes.length % CORES.length] })
           }
           className="w-full rounded-3xl border-[2.5px] border-dashed border-tinta bg-white/60 py-4 font-display text-lg"
         >
@@ -336,7 +336,8 @@ function EditorCartao({
   onApagar?: () => void;
 }) {
   const [c, setC] = useState(cartao);
-  const dia = (v: string) => Math.min(31, Math.max(1, Number(v) || 1));
+  const diaOk = (d: number) => Number.isInteger(d) && d >= 1 && d <= 31;
+  const valido = c.nome.trim() && diaOk(c.fechamento) && diaOk(c.vencimento);
   return (
     <Folha titulo={cartao.id ? "Editar cartão" : "Novo cartão"} onFechar={onFechar}>
       <div className="adesivo space-y-3 rounded-3xl bg-white p-4">
@@ -345,10 +346,10 @@ function EditorCartao({
         </Campo>
         <div className="grid grid-cols-2 gap-2">
           <Campo rotulo="Dia que fecha">
-            <input className={inputCls} type="number" inputMode="numeric" value={c.fechamento} onChange={(e) => setC({ ...c, fechamento: dia(e.target.value) })} />
+            <CampoNumero valor={c.fechamento} onChange={(v) => setC({ ...c, fechamento: v })} />
           </Campo>
           <Campo rotulo="Dia que vence">
-            <input className={inputCls} type="number" inputMode="numeric" value={c.vencimento} onChange={(e) => setC({ ...c, vencimento: dia(e.target.value) })} />
+            <CampoNumero valor={c.vencimento} onChange={(v) => setC({ ...c, vencimento: v })} />
           </Campo>
         </div>
         <Campo rotulo="Cor">
@@ -366,7 +367,10 @@ function EditorCartao({
         </Campo>
       </div>
       <p className="mt-3 px-1 text-xs font-bold text-tinta/60">Compras feitas no dia do fechamento ou depois entram na fatura seguinte.</p>
-      <button disabled={!c.nome.trim()} onClick={() => onSalvar({ ...c, nome: c.nome.trim() })} className={`${botaoPrincipal} mt-4`}>
+      {!valido && c.nome.trim() && (
+        <p className="mt-2 px-1 text-xs font-extrabold text-chiclete">Os dias precisam ser de 1 a 31.</p>
+      )}
+      <button disabled={!valido} onClick={() => onSalvar({ ...c, nome: c.nome.trim() })} className={`${botaoPrincipal} mt-4`}>
         Salvar
       </button>
       {onApagar && (

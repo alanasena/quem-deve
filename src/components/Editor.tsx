@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useDados } from "@/lib/store";
 import { dinheiro, dividirIgual, mesDaFatura, nomeMes, novoId, hojeISO } from "@/lib/fatura";
 import type { Compra, Dados } from "@/lib/tipos";
-import { Campo, Folha, botaoPrincipal, inputCls } from "./ui";
+import { Campo, CampoNumero, Folha, botaoPrincipal, inputCls } from "./ui";
 import { IcAlerta, IcCalendario, IcX } from "./icones";
 
 export type Rascunho = {
@@ -64,6 +64,7 @@ export function Editor({
     const soma = arred(r.divisao.reduce((s, p) => s + p.valor, 0));
     if (!r.cartaoId) return "Escolhe o cartão";
     if (!r.valor) return "Falta o valor";
+    if (!r.parcelas || r.parcelas < 1) return "Coloca quantas parcelas (1 se foi à vista)";
     if (r.divisao.some((p) => !p.nome.trim())) return "Falta o nome de alguém na divisão";
     if (soma !== arred(r.valor)) return `A divisão soma ${dinheiro(soma)}, mas a compra é ${dinheiro(r.valor)}`;
     return "";
@@ -139,24 +140,10 @@ export function Editor({
                   <input className={inputCls} value={r.loja} onChange={(e) => mudar(i, { loja: e.target.value })} />
                 </Campo>
                 <Campo rotulo="Valor total (R$)">
-                  <input
-                    className={inputCls}
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    value={r.valor || ""}
-                    onChange={(e) => mudar(i, { valor: Number(e.target.value) })}
-                  />
+                  <CampoNumero decimal valor={r.valor} onChange={(v) => mudar(i, { valor: v })} />
                 </Campo>
                 <Campo rotulo="Parcelas">
-                  <input
-                    className={inputCls}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    value={r.parcelas}
-                    onChange={(e) => mudar(i, { parcelas: Number(e.target.value) })}
-                  />
+                  <CampoNumero valor={r.parcelas} onChange={(v) => mudar(i, { parcelas: v })} />
                 </Campo>
                 <Campo rotulo="Data">
                   <input className={inputCls} type="date" value={r.data} onChange={(e) => mudar(i, { data: e.target.value })} />
@@ -208,18 +195,15 @@ export function Editor({
                           mudar(i, { divisao: r.divisao.map((x, j) => (j === k ? { ...x, nome: e.target.value } : x)) })
                         }
                       />
-                      <input
-                        className={`${inputCls} w-28`}
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
-                        value={p.valor || ""}
-                        onChange={(e) =>
-                          mudar(i, {
-                            divisao: r.divisao.map((x, j) => (j === k ? { ...x, valor: Number(e.target.value) } : x)),
-                          })
-                        }
-                      />
+                      <div className="w-28 shrink-0">
+                        <CampoNumero
+                          decimal
+                          valor={p.valor}
+                          onChange={(v) =>
+                            mudar(i, { divisao: r.divisao.map((x, j) => (j === k ? { ...x, valor: v } : x)) })
+                          }
+                        />
+                      </div>
                       <button
                         className="px-1 text-tinta/50"
                         aria-label="Tirar pessoa"
